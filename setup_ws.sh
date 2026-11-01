@@ -9,13 +9,27 @@ set +u; source /opt/ros/jazzy/setup.bash; set -u
 mkdir -p "$WS/src"
 cd "$WS"
 
-# rsf_team_nav を src 直下に clone (既にあればスキップ)
+# rsf_team_nav を src 直下に取り込む (src/rsf_docker が先にあっても動く / 既にあればスキップ)
 if [ -d src/.git ]; then
-    echo "[skip] src は clone 済み"
-elif [ -z "$(ls -A src 2>/dev/null)" ]; then
-    git clone "$REPO_URL" src
+    echo "[skip] src は取り込み済み"
 else
-    echo "[skip] src は空ではないため clone しない"
+    git -C src init -q
+    git -C src remote add origin "$REPO_URL"
+    git -C src fetch -q origin
+    BRANCH="$(git -C src ls-remote --symref origin HEAD | sed -n 's|^ref: refs/heads/\(.*\)\tHEAD$|\1|p')"
+    [ -n "$BRANCH" ] || { echo "エラー: デフォルトブランチを取得できません" >&2; rm -rf src/.git; exit 1; }
+    # rsf_docker 以外で追跡ファイルと衝突するものがあれば中断
+    CONFLICTS="$(git -C src ls-tree -r --name-only "origin/$BRANCH" | while read -r f; do
+        case "$f" in rsf_docker/*) continue;; esac
+        if [ -e "src/$f" ]; then echo "$f"; fi
+    done)"
+    if [ -n "$CONFLICTS" ]; then
+        echo "エラー: src 内に rsf_team_nav と衝突するファイルがあります:" >&2
+        echo "$CONFLICTS" >&2
+        rm -rf src/.git
+        exit 1
+    fi
+    git -C src checkout -q -b "$BRANCH" "origin/$BRANCH"
 fi
 
 ask() { # ask <label> : y なら 0

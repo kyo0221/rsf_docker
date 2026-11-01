@@ -7,7 +7,8 @@ CONTAINER_NAME="${CONTAINER_NAME:-rsf_jazzy}"
 USER_NAME="$(id -un)"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-HOST_WS="${HOST_WS:-$HOME/rsf_ws}"
+# src/rsf_docker の2つ上をワークスペースとする
+HOST_WS="${HOST_WS:-$(cd "${SCRIPT_DIR}/../.." && pwd)}"
 HOST_ROSBAG="${HOST_ROSBAG:-$HOME/rosbag}"
 mkdir -p "${HOST_WS}" "${HOST_ROSBAG}"
 
@@ -28,7 +29,6 @@ if ! docker container inspect "${CONTAINER_NAME}" >/dev/null 2>&1; then
         -v /dev:/dev \
         -v "${HOST_WS}:/home/${USER_NAME}/rsf_ws" \
         -v "${HOST_ROSBAG}:/home/${USER_NAME}/rosbag" \
-        -v "${SCRIPT_DIR}:/home/${USER_NAME}/rsf_docker:ro" \
         "${IMAGE_NAME}:${IMAGE_TAG}" \
         bash
 else

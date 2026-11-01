@@ -4,19 +4,22 @@ ROS 2 Jazzy + Gazebo Harmonic で [rsf_team_nav](https://github.com/open-rdc/rsf
 
 #### Build
 ```
+mkdir -p ~/rsf_ws/src && cd ~/rsf_ws/src
+git clone https://github.com/kyo0221/rsf_docker.git
+cd rsf_docker
 ./build.sh
 ```
 
 #### Run
-ホストの `~/rsf_ws` と `~/rosbag`、このリポジトリ (読み取り専用、`~/rsf_docker`) がコンテナにマウントされる。2 回目以降は同じコンテナに入る。
+ホストの `~/rsf_ws` と `~/rosbag` がコンテナにマウントされる。2 回目以降は同じコンテナに入る。
 ```
 ./run.sh
 ```
 
 #### Setup (コンテナ内)
-rsf_team_nav の clone、`navigation.repos` / `utility.repos` / `deployment.repos` の import (y/N)、rosdep、colcon build を行う。
+rsf_team_nav の取り込み、`navigation.repos` / `utility.repos` / `deployment.repos` の import (y/N)、rosdep、colcon build を行う。
 ```
-~/rsf_docker/setup_ws.sh
+~/rsf_ws/src/rsf_docker/setup_ws.sh
 ```
 
 #### Simulation
@@ -33,5 +36,5 @@ RViz の 2D Pose Estimate で初期位置を与える (`rsf_localization_filter`
 
 #### Test
 ```
-~/rsf_docker/tests/smoke_test.sh
+~/rsf_ws/src/rsf_docker/tests/smoke_test.sh
 ```
