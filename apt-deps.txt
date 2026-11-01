@@ -1,0 +1,3 @@
+libreadline-dev
+libpcl-dev
+libeigen3-dev
