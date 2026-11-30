@@ -7,7 +7,7 @@ ARG USER_GID=1000
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        sudo git curl wget vim nano less \
+        sudo git curl wget vim nano less tmux bash-completion \
         mesa-utils x11-apps \
         python3-vcstool python3-colcon-common-extensions python3-rosdep python3-pip \
         build-essential cmake \
@@ -57,6 +57,8 @@ source /opt/ros/jazzy/setup.bash
 [ -f "$HOME/rsf_ws/install/setup.bash" ] && source "$HOME/rsf_ws/install/setup.bash"
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 export CYCLONEDDS_URI=file://$HOME/rsf_ws/src/rsf_bringup/config/cyclonedds.xml
+source /usr/lib/git-core/git-sh-prompt
+export PS1='\[\033[01;32m\]\u@\h\[\033[01;33m\] \w \[\033[01;31m\]$(__git_ps1 "(%s)") \n\[\033[01;34m\]\$\[\033[00m\] '
 BASHRC
 
 WORKDIR /home/${USERNAME}/rsf_ws
